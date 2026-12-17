@@ -40,7 +40,7 @@ jobs:
           
   deploy:
     needs: build-test
-    if: github.ref == 'refs/heads/maiin'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
