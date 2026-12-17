@@ -1,1 +1,51 @@
 name: Deploy Static Site
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions: 
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+  
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify index.html exists
+        run: test -f index.html
+
+      - name: Lint HTML
+        run: npx --yes htmlhint index.html
+
+      - name: Prepare dist folder
+        run: |
+          mkdir -p dist
+          cp -r *.html dist/
+
+      - name: Prepare dist folder
+        uses: actions/setup-node@v4
+        with:
+          path: dist/
+          
+  deploy:
+    needs: build-test
+    if: github.ref == 'refs/heads/maiin'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
